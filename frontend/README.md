@@ -31,5 +31,5 @@ npm run build
 ```
 
 Start the backend first (`python app.py` in `tripsync-backend`), or run the
-whole stack with `docker compose up --build` in `tripsync-devops`
+whole stack with `docker compose up --build` in `devops/`
 (http://localhost:8080).

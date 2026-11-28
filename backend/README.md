@@ -84,7 +84,7 @@ python -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt   # (b
 .venv/Scripts/flask --app app db upgrade && .venv/Scripts/python app.py      # SQLite file, port 5000
 ```
 
-Full stack with Postgres: `docker compose up --build` in `tripsync-devops`, then
+Full stack with Postgres: `docker compose up --build` in `devops/`, then
 open http://localhost:8080.
 
 ## Changing the database schema

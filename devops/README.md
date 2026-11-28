@@ -12,13 +12,16 @@ tag to this repo, and Argo CD rolls it out.
 
 ## The three repositories
 
-| Repo | Contents |
-|---|---|
-| [tripsync-backend](https://github.com/Swagarot/tripsync-backend) | Flask API, migrations, tests, Dockerfile, Jenkinsfile |
-| [tripsync-frontend](https://github.com/Swagarot/tripsync-frontend) | React + Vite PWA, nginx config, tests, Dockerfile, Jenkinsfile |
-| **tripsync-devops** (this one) | Helm chart, Argo CD, Terraform (k3s + AWS), monitoring, Vault, docker-compose, docs |
+The project was built as three repositories. In this combined repository each
+one is a folder, with its full history:
 
-Clone all three side by side; local compose builds from the sibling folders.
+| Original repo | Here | Contents |
+|---|---|---|
+| tripsync-backend | [`backend/`](../backend) | Flask API, migrations, tests, Dockerfile, Jenkinsfile |
+| tripsync-frontend | [`frontend/`](../frontend) | React + Vite PWA, nginx config, tests, Dockerfile, Jenkinsfile |
+| tripsync-devops | `devops/` (this folder) | Helm chart, Argo CD, Terraform (k3s + AWS), monitoring, Vault, docker-compose, docs |
+
+Paths below are relative to this folder.
 
 ## Architecture
 
@@ -62,10 +65,10 @@ Clone all three side by side; local compose builds from the sibling folders.
 
 ## Run it
 
-**On a laptop** (Docker only), with the three repos side by side:
+**On a laptop** (Docker only):
 
 ```sh
-cd tripsync-devops
+cd devops
 docker compose up --build        # http://localhost:8080
 ```
 

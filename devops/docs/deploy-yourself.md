@@ -19,8 +19,7 @@ Nothing in this list is in git: create your own or leave the feature off.
 
 ## Before a cluster: the whole stack on a laptop
 
-With Docker and the three repos cloned side by side, `docker compose up
---build` in `tripsync-devops` runs everything (Postgres, Garage, migrations,
+With Docker, `docker compose up --build` in `devops/` runs everything (Postgres, Garage, migrations,
 backend, frontend, and an nginx gateway standing in for the Ingress) at
 http://localhost:8080.
 
@@ -43,7 +42,7 @@ helm upgrade --install ingress-nginx ingress-nginx \
   --repo https://kubernetes.github.io/ingress-nginx -n ingress-nginx --create-namespace
 
 kubectl create namespace tripsync
-helm upgrade --install tripsync tripsync-devops/k8s-helm/tripsync -n tripsync \
+helm upgrade --install tripsync devops/k8s-helm/tripsync -n tripsync \
   --set postgres.storageClassName=local-path
 kubectl -n tripsync get pods -w      # backend waits for the migrate init container
 ```
