@@ -1,0 +1,3 @@
+# Set by terraform/aws/vault.tf.
+vaultTailnetHost: ""   # the Vault machine's MagicDNS name: <machine>.<tailnet>.ts.net
+vaultPort: 8200
