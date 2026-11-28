@@ -10,7 +10,7 @@
 <meta charset="utf-8">
 <title>TripSync: DevOps Final Project</title>
 <style>
-  @page { size: A4; margin: 18mm 17mm 20mm; }
+  @page { size: A4; margin: 15mm 16mm 16mm; }
   :root {
     --ink: #1b2b34; --muted: #5b6b73; --teal: #0f6e6e; --teal-soft: #e3f0ef;
     --coral: #d9512c; --coral-soft: #fbe9e3; --line: #d5dfdf; --paper: #ffffff;
@@ -22,7 +22,7 @@
          font: 10pt/1.45 "Segoe UI", Calibri, Arial, sans-serif; }
   h1, h2, h3 { font-family: Cambria, Georgia, serif; color: var(--ink); line-height: 1.2; }
   h1 { font-size: 22pt; margin: 0 0 4mm; color: var(--teal); }
-  h2 { font-size: 14pt; margin: 7mm 0 2mm; }
+  h2 { font-size: 14pt; margin: 6mm 0 2mm; }
   h3 { font-size: 11.5pt; margin: 5mm 0 1.5mm; color: var(--teal); }
   p { margin: 0 0 2.5mm; }
   ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
@@ -40,7 +40,7 @@
   /* Chapters flow one after another instead of each starting a new page:
      short chapters used to leave most of a page blank. Only the cover and
      the contents get a page of their own. Headings never end a page. */
-  .chapter, .follow { margin-top: 12mm; }
+  .chapter, .follow { break-before: page; margin-top: 0; }
   .toc { break-before: page; break-after: page; margin-top: 0; }
   .toc + .chapter { margin-top: 0; }
   h1, h2, h3, .q { break-after: avoid; }
@@ -57,9 +57,9 @@
   .fig figcaption { font-size: 9pt; color: var(--muted); margin-top: 1.5mm; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin: 3mm 0 4mm; }
-  .stat { background: var(--teal-soft); border-radius: 2mm; padding: 3mm; text-align: center; }
-  .stat b { display: block; font: 700 20pt Cambria, Georgia, serif; color: var(--teal); }
-  .stat span { font-size: 8.5pt; color: var(--muted); }
+  .stat { background: var(--teal-soft); border-radius: 2mm; padding: 2mm 3mm; text-align: center; }
+  .stat b { display: block; font: 700 18pt Cambria, Georgia, serif; color: var(--teal); }
+  .stat span { font-size: 8.5pt; line-height: 1.3; display: block; color: var(--muted); }
   .q { font-weight: 600; margin-bottom: 0.5mm; }
 
   /* cover */
@@ -144,13 +144,12 @@
 
   <p>The app is the vehicle. The point of the project is everything around it: how the code gets from a commit to a running, monitored, backed-up service without anyone touching a server. Every part of that path is automated and kept in git:</p>
   <ul>
-    <li><b>Three repositories</b>, as the teachers asked: <code>tripsync-backend</code> and <code>tripsync-frontend</code>, each with its own <b>Jenkinsfile</b> (two independent pipelines), and <code>tripsync-devops</code> with the Helm chart, Terraform, monitoring configuration and the project's context file (<code>CLAUDE.md</code>, kept in the original <code>tripsync-devops</code> repository).</li>
+    <li><b>Three repositories</b>, as the teachers asked: <code>tripsync-backend</code> and <code>tripsync-frontend</code>, each with its own <b>Jenkinsfile</b> (two independent pipelines), and <code>tripsync-devops</code> with the Helm chart, Terraform, monitoring configuration and the project's context file (<code>CLAUDE.md</code>, kept in the original <code>tripsync-devops</code> repository). In this repository they are the folders <code>backend/</code>, <code>frontend/</code> and <code>devops/</code>, with full history.</li>
     <li><b>CI</b> in Jenkins: lint, unit tests against a real throwaway database, image build tagged with the commit SHA, push to Docker Hub.</li>
     <li><b>CD with GitOps</b>: Jenkins records the new image tag in git and <b>Argo CD</b>, running inside the cluster, makes the cluster match git.</li>
     <li><b>Infrastructure as code</b>: Terraform builds everything around the app on the homelab k3s cluster, and builds a complete AWS environment (VPC + EKS) that can be created and destroyed on demand.</li>
     <li><b>Operations</b>: replicated storage, nightly backups with a tested restore, secrets in HashiCorp Vault outside the cluster, metrics, logs, dashboards and alerts delivered to Discord.</li>
   </ul>
-  <p class="note">In this showcase repository the three are combined, with their full git history, as <code>backend/</code>, <code>frontend/</code> and <code>devops/</code>. The original repositories are archived on GitHub. The homelab cluster has since been shut down, so the public address no longer answers.</p>
 
   <div class="stats">
     <div class="stat"><b>2</b><span>independent Jenkins pipelines</span></div>
@@ -162,13 +161,13 @@
   <h2>Requirements and how they are met</h2>
   <table>
     <tr><th style="width:38%">Requirement</th><th>Where</th></tr>
-    <tr><td>Separate frontend and backend repositories</td><td><code>tripsync-backend</code>, <code>tripsync-frontend</code>; split from the original combined repo with <code>git subtree split</code>, so history was kept. The old repo is archived.</td></tr>
-    <tr><td>A Jenkinsfile in each app repo</td><td>Two jobs, each polling its own repo; the stages are described in chapter 4.</td></tr>
-    <tr><td>Containerisation</td><td>A Dockerfile per app (Gunicorn for Flask; nginx for the React build); <code>docker-compose.yml</code> for local development.</td></tr>
+    <tr><td>Separate frontend and backend repositories</td><td><code>tripsync-backend</code>, <code>tripsync-frontend</code>; split from the original repo with <code>git subtree split</code>, history kept.</td></tr>
+    <tr><td>A Jenkinsfile in each app repo</td><td>Two jobs, each polling its own repo (chapter 4).</td></tr>
+    <tr><td>Containerisation</td><td>A Dockerfile per app (Gunicorn; nginx); <code>docker-compose.yml</code> for local development.</td></tr>
     <tr><td>Kubernetes deployment</td><td>The Helm chart <code>k8s-helm/tripsync</code>, deployed to k3s by Argo CD and to EKS by Jenkins.</td></tr>
     <tr><td>Infrastructure as code</td><td><code>terraform/k3s</code> (homelab add-ons) and <code>terraform/aws</code> (own VPC module and EKS).</td></tr>
-    <tr><td>Secrets management</td><td>HashiCorp Vault in its own container outside the cluster (AWS KMS auto-unseal), synced into Kubernetes by the External Secrets Operator; the chart generates its own secrets. Nothing secret in git.</td></tr>
-    <tr><td>Monitoring; project context file</td><td>kube-prometheus-stack, Loki + Alloy, custom alerts and dashboard, Alertmanager → Discord; <code>CLAUDE.md</code> in the original <code>tripsync-devops</code> repository.</td></tr>
+    <tr><td>Secrets management</td><td>HashiCorp Vault outside the cluster (AWS KMS auto-unseal), synced into Kubernetes by External Secrets; the chart generates its own secrets. Nothing secret in git.</td></tr>
+    <tr><td>Monitoring; project context file</td><td>kube-prometheus-stack, Loki + Alloy, custom alerts and dashboard, Alertmanager → Discord; <code>CLAUDE.md</code> (original devops repo).</td></tr>
   </table>
 </section>
 
@@ -178,7 +177,7 @@
   <p>Two flows matter: how a <b>request</b> reaches the app, and how a <b>change</b> reaches the cluster.</p>
 
   <figure class="fig">
-    <svg viewBox="0 0 700 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+    <svg viewBox="0 0 700 330" style="width:88%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
       <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0f6e6e"/></marker></defs>
       <!-- cluster frame -->
       <rect x="215" y="10" width="480" height="312" rx="12" fill="#f7fafa" stroke="#9fbcbc" stroke-dasharray="5 4"/>
@@ -542,7 +541,7 @@
   <div class="warn"><b>A replica is not a backup</b>Replicas protect against a dead disk or node. A mistake (a bad DELETE, a broken migration, a Longhorn bug) hits both copies instantly. Only a backup undoes that.</div>
 
   <figure class="fig shot">
-    <img src="screenshots/longhorn-volumes.png" alt="" style="max-height:60mm">
+    <img src="screenshots/longhorn-volumes.png" alt="" style="max-height:38mm">
     <figcaption>Figure 11. Longhorn's volumes: Postgres, Garage, Prometheus, Loki and Alertmanager, each Healthy with a copy on both workers.</figcaption>
   </figure>
 
