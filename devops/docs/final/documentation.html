@@ -51,6 +51,9 @@
   .note b:first-child, .warn b:first-child { display: block; margin-bottom: 1mm; }
   .fig { margin: 3mm 0 5mm; break-inside: avoid; text-align: center; }
   .fig svg { width: 100%; height: auto; }
+  .shot img { max-width: 100%; border: 0.3mm solid #d5dbd9; border-radius: 1.5mm; }
+  .shots { display: grid; gap: 4mm; align-items: start; }
+  .shots img { width: 100%; }
   .fig figcaption { font-size: 9pt; color: var(--muted); margin-top: 1.5mm; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin: 3mm 0 4mm; }
@@ -141,12 +144,13 @@
 
   <p>The app is the vehicle. The point of the project is everything around it: how the code gets from a commit to a running, monitored, backed-up service without anyone touching a server. Every part of that path is automated and kept in git:</p>
   <ul>
-    <li><b>Three repositories</b>, as the teachers asked: <code>tripsync-backend</code> and <code>tripsync-frontend</code>, each with its own <b>Jenkinsfile</b> (two independent pipelines), and <code>tripsync-devops</code> with the Helm chart, Terraform, monitoring configuration and the project's <code>CLAUDE.md</code>.</li>
+    <li><b>Three repositories</b>, as the teachers asked: <code>tripsync-backend</code> and <code>tripsync-frontend</code>, each with its own <b>Jenkinsfile</b> (two independent pipelines), and <code>tripsync-devops</code> with the Helm chart, Terraform, monitoring configuration and the project's context file (<code>CLAUDE.md</code>, kept in the original <code>tripsync-devops</code> repository).</li>
     <li><b>CI</b> in Jenkins: lint, unit tests against a real throwaway database, image build tagged with the commit SHA, push to Docker Hub.</li>
     <li><b>CD with GitOps</b>: Jenkins records the new image tag in git and <b>Argo CD</b>, running inside the cluster, makes the cluster match git.</li>
     <li><b>Infrastructure as code</b>: Terraform builds everything around the app on the homelab k3s cluster, and builds a complete AWS environment (VPC + EKS) that can be created and destroyed on demand.</li>
     <li><b>Operations</b>: replicated storage, nightly backups with a tested restore, secrets in HashiCorp Vault outside the cluster, metrics, logs, dashboards and alerts delivered to Discord.</li>
   </ul>
+  <p class="note">In this showcase repository the three are combined, with their full git history, as <code>backend/</code>, <code>frontend/</code> and <code>devops/</code>. The original repositories are archived on GitHub. The homelab cluster has since been shut down, so the public address no longer answers.</p>
 
   <div class="stats">
     <div class="stat"><b>2</b><span>independent Jenkins pipelines</span></div>
@@ -164,7 +168,7 @@
     <tr><td>Kubernetes deployment</td><td>The Helm chart <code>k8s-helm/tripsync</code>, deployed to k3s by Argo CD and to EKS by Jenkins.</td></tr>
     <tr><td>Infrastructure as code</td><td><code>terraform/k3s</code> (homelab add-ons) and <code>terraform/aws</code> (own VPC module and EKS).</td></tr>
     <tr><td>Secrets management</td><td>HashiCorp Vault in its own container outside the cluster (AWS KMS auto-unseal), synced into Kubernetes by the External Secrets Operator; the chart generates its own secrets. Nothing secret in git.</td></tr>
-    <tr><td>Monitoring; project context file</td><td>kube-prometheus-stack, Loki + Alloy, custom alerts and dashboard, Alertmanager → Discord; <code>CLAUDE.md</code> in <code>tripsync-devops</code>.</td></tr>
+    <tr><td>Monitoring; project context file</td><td>kube-prometheus-stack, Loki + Alloy, custom alerts and dashboard, Alertmanager → Discord; <code>CLAUDE.md</code> in the original <code>tripsync-devops</code> repository.</td></tr>
   </table>
 </section>
 
@@ -268,6 +272,11 @@
     </div>
   </div>
 
+  <figure class="fig shot">
+    <img src="../../../docs/screenshots/app-trip-list.png" alt="" style="max-height:70mm">
+    <figcaption>Figure 2. The trip list. Each card shows the destination's photo and a small map of the trip's places.</figcaption>
+  </figure>
+
   <h2>Features</h2>
   <ul>
     <li>Trips → days → stops on a map; place search with photos, opening hours and Wikipedia summaries.</li>
@@ -276,6 +285,11 @@
     <li><b>Shared trips</b>: owner / editor / viewer, invite links that expire after 7 days, <b>expense splitting</b> with “settle up”.</li>
     <li>Personal ratings and own photos per stop; export as a PDF, as a single offline HTML “keepsake”, or as a Google Maps route.</li>
   </ul>
+
+  <figure class="fig shot">
+    <div class="shots" style="grid-template-columns:1.9fr 1fr;max-width:120mm"><img src="../../../docs/screenshots/app-trip-page.png" alt=""><img src="../../../docs/screenshots/app-on-phone.webp" alt=""></div>
+    <figcaption>Figure 3. A trip page (left): stays, the day's places in order, public transport between them, and the route on the map. Right: the same app installed on a phone.</figcaption>
+  </figure>
 
   <h2>Design choices with infrastructure consequences</h2>
   <table>
@@ -318,7 +332,7 @@
       </g>
       <text x="147" y="114" text-anchor="middle" fill="#5b6b73" font-size="9.5">parallel, in throwaway containers</text>
     </svg>
-    <figcaption>Figure 2. Stages of both pipelines.</figcaption>
+    <figcaption>Figure 4. Stages of both pipelines.</figcaption>
   </figure>
 
   <h2>Stages</h2>
@@ -335,6 +349,11 @@
       </ul>
       Both run inside <code>lock('tripsync-release')</code>, so the two jobs never deploy at the same moment.</li>
   </ol>
+
+  <figure class="fig shot">
+    <img src="../../../docs/screenshots/jenkins-backend-pipeline.png" alt="" style="max-height:90mm">
+    <figcaption>Figure 5. A backend pipeline run in Jenkins: the two lint stages run in parallel, then tests, image build and push, and the deploy commit. The frontend pipeline has the same shape, with ESLint instead of flake8.</figcaption>
+  </figure>
 
   <h2>Why polling and not webhooks</h2>
   <p>Jenkins is only reachable over Tailscale, so GitHub cannot call it. Polling every 5 minutes is the honest trade-off: no inbound exposure, at most a few minutes of delay.</p>
@@ -377,7 +396,7 @@
       <text x="490" y="122" text-anchor="middle" fill="#5b6b73" font-size="9.5">polls git every 60 s, compares, syncs</text>
       <path d="M532 100 V112" stroke="#d9512c" stroke-width="1.2"/>
     </svg>
-    <figcaption>Figure 3. A deploy is a commit. Argo CD pulls it; nothing pushes into the cluster.</figcaption>
+    <figcaption>Figure 6. A deploy is a commit. Argo CD pulls it; nothing pushes into the cluster.</figcaption>
   </figure>
 
   <h2>How it is set up</h2>
@@ -390,6 +409,11 @@
     <li>Jenkins edits the tag with <code>yq</code>, commits only if something changed, and on a refused push (the other job pushed first) fetches, redoes the change and retries.</li>
   </ul>
 
+  <figure class="fig shot">
+    <img src="../../../docs/screenshots/argocd-app-tree.png" alt="" style="max-height:85mm">
+    <figcaption>Figure 7. The tripsync application in Argo CD: Synced to the latest commit and Healthy, with every Kubernetes object it manages. Old ReplicaSets are kept for rollbacks.</figcaption>
+  </figure>
+
   <h2>What had to change in the chart</h2>
   <p>Argo CD renders the Helm chart <b>without access to the cluster</b>, so Helm's <code>lookup</code> function, which asks the cluster for existing objects, always returns nothing. The chart used it in two places:</p>
   <table>
@@ -401,6 +425,11 @@
 
   <h2>Taking over a live app with no downtime</h2>
   <p>A backup was taken first. The rendered chart was then compared with the live release (identical apart from two annotations). The Application was created with auto-sync <b>off</b>, and its diff showed nothing to change or prune. Only then was auto-sync switched on. No pod restarted. End-to-end proof: a commit produced “Deploy frontend …” and “Deploy backend …” commits, and Argo CD rolled each out about 90 seconds later.</p>
+
+  <figure class="fig shot">
+    <img src="../../../docs/screenshots/argocd-history.png" alt="" style="max-height:75mm">
+    <figcaption>Figure 8. Argo CD's deployment history: every deploy is a git commit, including the live rollback demo and its revert.</figcaption>
+  </figure>
 
   <h2>Why these decisions</h2>
   <p class="q">Why does Jenkins commit the tag instead of using Argo CD Image Updater?</p>
@@ -441,6 +470,11 @@
   <p>The new schema is in place before new code starts. If a migration fails, the new pod never becomes ready and the old one keeps serving. During a rolling update old and new code run side by side, so migrations only add, with new columns nullable or defaulted (expand/contract). An advisory lock stops two pods from migrating at the same time.</p>
   <p class="q">Why generate secrets in the chart?</p>
   <p>Nobody types them and they never appear in git. They are generated once and then kept: Postgres only reads its password on first start, and a new JWT key would log everyone out. The Secret has <code>helm.sh/resource-policy: keep</code>, so uninstalling never separates it from the data it unlocks. Secrets from outside (tunnel token, routing API key, Discord webhook) live in Vault and are synced in by External Secrets; without Vault they are created by hand with kubectl. The Argo CD deploy key is the one still made by hand.</p>
+
+  <figure class="fig shot">
+    <img src="../../../docs/screenshots/kubectl-get-pods.png" alt="" style="max-height:105mm">
+    <figcaption>Figure 9. Every pod in the cluster: the app, Argo CD, External Secrets, ingress-nginx, Longhorn, monitoring and the backup jobs.</figcaption>
+  </figure>
 
   <h2>Deployment, ReplicaSet, Pod</h2>
   <p>A Deployment is the desired state (“1 copy of backend:10cd680”). For each version of its pod template it creates a ReplicaSet, which keeps N identical pods running. A new image tag means a new ReplicaSet: the Deployment scales it up and the old one down to zero, and readiness probes keep traffic away from pods that aren't ready yet. We keep the last 3 ReplicaSets (<code>revisionHistoryLimit: 3</code>). With GitOps the real rollback is <code>git revert</code>, since self-heal would undo a manual <code>kubectl rollout undo</code>.</p>
@@ -484,7 +518,7 @@
         <text x="385" y="162">K8s 1.37 · EBS CSI add-on · gp3 class</text><text x="385" y="176">Jenkins access entry: edit on tripsync only</text>
       </g>
     </svg>
-    <figcaption>Figure 4. The AWS environment: 2 public subnets and 1 private subnet, cheaper than the usual 2 + 2.</figcaption>
+    <figcaption>Figure 10. The AWS environment: 2 public subnets and 1 private subnet, cheaper than the usual 2 + 2.</figcaption>
   </figure>
   <ul>
     <li><b>Own VPC module</b>, written step by step instead of the community module: VPC with DNS support and hostnames, internet gateway, 2 public subnets, 1 private subnet, NAT gateway with an Elastic IP, route tables and associations, and subnet tags for load balancers. NAT can be switched off with <code>count</code>.</li>
@@ -506,6 +540,11 @@
   <p>Prometheus documents NFS as unsupported (corruption risk), and databases want a block device with one writer. NFS is used for what it is good at: being the backup target.</p>
 
   <div class="warn"><b>A replica is not a backup</b>Replicas protect against a dead disk or node. A mistake (a bad DELETE, a broken migration, a Longhorn bug) hits both copies instantly. Only a backup undoes that.</div>
+
+  <figure class="fig shot">
+    <img src="../../../docs/screenshots/longhorn-volumes.png" alt="" style="max-height:60mm">
+    <figcaption>Figure 11. Longhorn's volumes: Postgres, Garage, Prometheus, Loki and Alertmanager, each Healthy with a copy on both workers.</figcaption>
+  </figure>
 
   <h2>Nightly backup</h2>
   <ul>
@@ -566,6 +605,11 @@
     </div>
   </div>
 
+  <figure class="fig shot">
+    <img src="../../../docs/screenshots/grafana-dashboard.png" alt="" style="max-height:110mm">
+    <figcaption>Figure 12. The TripSync dashboard in Grafana: backend and pod status, error rate, latency, requests by path, memory and CPU per pod, and the namespace's logs from Loki.</figcaption>
+  </figure>
+
   <h2>Alerts (on top of the stack's ~130 built-in rules)</h2>
   <table>
     <tr><th style="width:34%">Alert</th><th>Fires when</th></tr>
@@ -599,6 +643,11 @@
     <tr><td>Uploads</td><td>Images must decode, are re-encoded with metadata and GPS stripped, size limits apply, and they are served by signed, expiring URLs.</td></tr>
     <tr><td>SSRF</td><td>The one endpoint that fetches a URL is locked to Wikimedia: allow-listed prefix, redirects checked by hand, image types only, 5 MB cap. Tests include the cloud metadata address.</td></tr>
   </table>
+  <figure class="fig shot">
+    <div class="shots" style="grid-template-columns:1fr 1fr;max-width:150mm"><img src="../../../docs/screenshots/vault-dashboard.png" alt=""><img src="../../../docs/screenshots/vault-secret-paths.png" alt=""></div>
+    <figcaption>Figure 13. Vault: one KV engine (left) holding the secrets by area (right). External Secrets copies them into the cluster; no secret value is ever in git.</figcaption>
+  </figure>
+
 </section>
 
 <!-- ============================== 12 TESTING ============================== -->
@@ -696,7 +745,7 @@
 </section>
 
 <!-- ============================== APPENDIX ============================== -->
-<section class="chapter">
+<section class="chapter" style="break-before: page; margin-top: 0">
   <h1>Appendix A. Versions and repository layout</h1>
   <div class="cols" style="grid-template-columns: 1fr 1.15fr">
     <table>
@@ -736,8 +785,8 @@
 ├── compose/, docker-compose.yml
 ├── docs/                deploy yourself,
 │                        backup & restore
-├── CLAUDE.md            project context
-└── walkthrough.md       learning log
+├── CLAUDE.md            context (orig. repo)
+└── walkthrough.md       log (orig. repo)
 
 tripsync-backend/   Flask API, tests,
                     Dockerfile, Jenkinsfile
