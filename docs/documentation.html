@@ -692,16 +692,11 @@
   <p>On 6 November the k3s API timed out with SQLite &#8220;database is locked&#8221; errors and every Longhorn volume degraded. The cause was Grafana Alloy: close to its 256 MiB memory limit, the kernel kept evicting its pages and reading them back, about 900 MB/s from disk (549 GB read for 3 GB of logs), which saturated the Proxmox storage all machines share. A restart had only reset the growth the first time. Fix: Alloy upgraded, memory limit raised to 512 MiB with <code>GOMEMLIMIT</code>, and a new alert, <i>AlloyRunawayReads</i>.</p>
   <p><b>Lesson:</b> a memory limit below what a process needs resident shows up as disk I/O, not as an out-of-memory kill; and on shared storage one noisy pod hurts everything.</p>
 
-  <h3>6. A storage engine missing on one worker</h3>
-  <p>After the cluster was shut down to add GPUs (2 November), Longhorn's engine binary was missing on one worker, so its volume replicas kept failing and rebuilding. <i>LonghornVolumeDegraded</i> fired for 4 days before anyone looked. Deleting that node's engine-image pod made Longhorn redeploy it; all volumes were healthy again within minutes.</p>
-  <p><b>Lesson:</b> again, an alert needs an owner; and after maintenance, drain and return one node at a time.</p>
-
-  <h3>7. Smaller ones, each a line in the runbook</h3>
+  <h3>6. Smaller ones, each a line in the runbook</h3>
   <ul>
     <li>A combined Ingress with a rewrite served HTML for JS files (white screen), hence the two Ingresses.</li>
     <li>Grafana's 384 Mi memory limit was too low (it sat at ~372 Mi, health timed out, 503s), so it was raised to 768 Mi.</li>
     <li>Longhorn mounts failed while <code>multipathd</code> grabbed the iSCSI devices; it is disabled on the workers.</li>
-    <li>The tunnel token Secret held literal quotes (Windows <code>cmd</code> keeps <code>'</code>): “token is not valid”.</li>
     <li>A deploy ran the new chart with an old backend image; the migrate init container failed and <code>--atomic</code> rolled back. Hence the deploy order: chart, then backend, then frontend.</li>
     <li>Garage's HTTP health check deadlocked its own setup, so readiness is a TCP check.</li>
   </ul>
