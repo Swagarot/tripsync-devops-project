@@ -61,7 +61,7 @@ are skipped and nothing fails.
 
 ## The full homelab setup
 
-In order; each part is described in `docs/final/` and in the files' comments.
+In order; each part is described in the project documentation (`docs/` at the top of the repository) and in the files' comments.
 
 1. **k3s** cluster, with ingress-nginx and (for backups) an NFS provisioner
    giving the `nfs-client` StorageClass. Longhorn needs a disk mounted at

@@ -273,7 +273,7 @@
   </div>
 
   <figure class="fig shot">
-    <img src="../../../docs/screenshots/app-trip-list.png" alt="" style="max-height:70mm">
+    <img src="screenshots/app-trip-list.png" alt="" style="max-height:70mm">
     <figcaption>Figure 2. The trip list. Each card shows the destination's photo and a small map of the trip's places.</figcaption>
   </figure>
 
@@ -287,7 +287,7 @@
   </ul>
 
   <figure class="fig shot">
-    <div class="shots" style="grid-template-columns:1.9fr 1fr;max-width:120mm"><img src="../../../docs/screenshots/app-trip-page.png" alt=""><img src="../../../docs/screenshots/app-on-phone.webp" alt=""></div>
+    <div class="shots" style="grid-template-columns:1.9fr 1fr;max-width:120mm"><img src="screenshots/app-trip-page.png" alt=""><img src="screenshots/app-on-phone.webp" alt=""></div>
     <figcaption>Figure 3. A trip page (left): stays, the day's places in order, public transport between them, and the route on the map. Right: the same app installed on a phone.</figcaption>
   </figure>
 
@@ -351,7 +351,7 @@
   </ol>
 
   <figure class="fig shot">
-    <img src="../../../docs/screenshots/jenkins-backend-pipeline.png" alt="" style="max-height:90mm">
+    <img src="screenshots/jenkins-backend-pipeline.png" alt="" style="max-height:90mm">
     <figcaption>Figure 5. A backend pipeline run in Jenkins: the two lint stages run in parallel, then tests, image build and push, and the deploy commit. The frontend pipeline has the same shape, with ESLint instead of flake8.</figcaption>
   </figure>
 
@@ -410,7 +410,7 @@
   </ul>
 
   <figure class="fig shot">
-    <img src="../../../docs/screenshots/argocd-app-tree.png" alt="" style="max-height:85mm">
+    <img src="screenshots/argocd-app-tree.png" alt="" style="max-height:85mm">
     <figcaption>Figure 7. The tripsync application in Argo CD: Synced to the latest commit and Healthy, with every Kubernetes object it manages. Old ReplicaSets are kept for rollbacks.</figcaption>
   </figure>
 
@@ -427,7 +427,7 @@
   <p>A backup was taken first. The rendered chart was then compared with the live release (identical apart from two annotations). The Application was created with auto-sync <b>off</b>, and its diff showed nothing to change or prune. Only then was auto-sync switched on. No pod restarted. End-to-end proof: a commit produced “Deploy frontend …” and “Deploy backend …” commits, and Argo CD rolled each out about 90 seconds later.</p>
 
   <figure class="fig shot">
-    <img src="../../../docs/screenshots/argocd-history.png" alt="" style="max-height:75mm">
+    <img src="screenshots/argocd-history.png" alt="" style="max-height:75mm">
     <figcaption>Figure 8. Argo CD's deployment history: every deploy is a git commit, including the live rollback demo and its revert.</figcaption>
   </figure>
 
@@ -472,7 +472,7 @@
   <p>Nobody types them and they never appear in git. They are generated once and then kept: Postgres only reads its password on first start, and a new JWT key would log everyone out. The Secret has <code>helm.sh/resource-policy: keep</code>, so uninstalling never separates it from the data it unlocks. Secrets from outside (tunnel token, routing API key, Discord webhook) live in Vault and are synced in by External Secrets; without Vault they are created by hand with kubectl. The Argo CD deploy key is the one still made by hand.</p>
 
   <figure class="fig shot">
-    <img src="../../../docs/screenshots/kubectl-get-pods.png" alt="" style="max-height:105mm">
+    <img src="screenshots/kubectl-get-pods.png" alt="" style="max-height:105mm">
     <figcaption>Figure 9. Every pod in the cluster: the app, Argo CD, External Secrets, ingress-nginx, Longhorn, monitoring and the backup jobs.</figcaption>
   </figure>
 
@@ -542,7 +542,7 @@
   <div class="warn"><b>A replica is not a backup</b>Replicas protect against a dead disk or node. A mistake (a bad DELETE, a broken migration, a Longhorn bug) hits both copies instantly. Only a backup undoes that.</div>
 
   <figure class="fig shot">
-    <img src="../../../docs/screenshots/longhorn-volumes.png" alt="" style="max-height:60mm">
+    <img src="screenshots/longhorn-volumes.png" alt="" style="max-height:60mm">
     <figcaption>Figure 11. Longhorn's volumes: Postgres, Garage, Prometheus, Loki and Alertmanager, each Healthy with a copy on both workers.</figcaption>
   </figure>
 
@@ -606,7 +606,7 @@
   </div>
 
   <figure class="fig shot">
-    <img src="../../../docs/screenshots/grafana-dashboard.png" alt="" style="max-height:110mm">
+    <img src="screenshots/grafana-dashboard.png" alt="" style="max-height:110mm">
     <figcaption>Figure 12. The TripSync dashboard in Grafana: backend and pod status, error rate, latency, requests by path, memory and CPU per pod, and the namespace's logs from Loki.</figcaption>
   </figure>
 
@@ -644,7 +644,7 @@
     <tr><td>SSRF</td><td>The one endpoint that fetches a URL is locked to Wikimedia: allow-listed prefix, redirects checked by hand, image types only, 5 MB cap. Tests include the cloud metadata address.</td></tr>
   </table>
   <figure class="fig shot">
-    <div class="shots" style="grid-template-columns:1fr 1fr;max-width:150mm"><img src="../../../docs/screenshots/vault-dashboard.png" alt=""><img src="../../../docs/screenshots/vault-secret-paths.png" alt=""></div>
+    <div class="shots" style="grid-template-columns:1fr 1fr;max-width:150mm"><img src="screenshots/vault-dashboard.png" alt=""><img src="screenshots/vault-secret-paths.png" alt=""></div>
     <figcaption>Figure 13. Vault: one KV engine (left) holding the secrets by area (right). External Secrets copies them into the cluster; no secret value is ever in git.</figcaption>
   </figure>
 

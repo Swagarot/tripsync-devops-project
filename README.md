@@ -15,7 +15,7 @@ the infrastructure around it:
 The app is the vehicle. The point is the path from a commit to a running,
 monitored, backed-up service, with every step automated and kept in git.
 
-> **Full documentation:** [TripSync-Documentation.pdf](devops/docs/final/TripSync-Documentation.pdf)
+> **Full documentation:** [TripSync-Documentation.pdf](docs/TripSync-Documentation.pdf)
 > (23 pages: architecture, pipelines, GitOps, Kubernetes, Terraform, storage,
 > security, testing).
 
