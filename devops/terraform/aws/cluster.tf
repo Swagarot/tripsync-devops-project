@@ -41,7 +41,7 @@ resource "helm_release" "ingress_nginx" {
 # WaitForFirstConsumer: the volume is created only once the pod is scheduled,
 # in that node's AZ. An EBS volume can only attach to a node in its own AZ.
 # reclaim_policy Delete: deleting the PVC deletes the EBS volume, so nothing
-# keeps billing after teardown (see the teardown note in CLAUDE.md).
+# keeps billing after teardown (terraform destroy, see the README).
 resource "kubernetes_storage_class_v1" "gp3" {
   metadata {
     name = "gp3"

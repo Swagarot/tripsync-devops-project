@@ -1,8 +1,5 @@
-# Local dev stack. Expects the app repos cloned next to this one:
-#   tripsync repos/
-#     tripsync-backend/
-#     tripsync-frontend/
-#     tripsync-devops/     <- run "docker compose up --build" here
+# Local dev stack. Run "docker compose up --build" in this folder (devops/);
+# it builds ../backend and ../frontend.
 # Open http://localhost:8080
 #
 # The passwords below are throwaway local-dev values for a database that only
@@ -23,7 +20,7 @@ services:
       retries: 30
 
   backend:
-    build: ../tripsync-backend      # backend/Dockerfile in the sibling repo
+    build: ../backend               # backend/Dockerfile
     image: tripsync-backend:local   # local tag, never pushed
     environment: &backend-env
       POSTGRES_HOST: postgres
@@ -50,7 +47,7 @@ services:
   # Plays the role of the Kubernetes init container: run the migrations once,
   # then exit. The backend starts only after it succeeded.
   migrate:
-    build: ../tripsync-backend      # same image as backend (cached build)
+    build: ../backend               # same image as backend (cached build)
     image: tripsync-backend:local
     # Database schema, then Garage's layout/bucket/key (the cluster runs these
     # as two init containers).
@@ -76,7 +73,7 @@ services:
       - garagedata:/var/lib/garage
 
   frontend:
-    build: ../tripsync-frontend
+    build: ../frontend
     image: tripsync-frontend:local
 
   # Plays the role of the Ingress: one entry point that splits /api from the

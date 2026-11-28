@@ -22,8 +22,8 @@ configs:
     # Jenkins polls), so polling it is; one small repo every minute is cheap.
     timeout.reconciliation: 60s
     timeout.reconciliation.jitter: 10s
-  # The GitHub repo is private: Argo CD reads it with a read-only deploy key.
-  # That Secret is created by hand (never in git), see CLAUDE.md "Argo CD".
+  # Argo CD reads the GitHub repo with a read-only deploy key. That Secret is
+  # created by hand (never in git), see docs/deploy-yourself.md.
 
 server:
   # Admin UI, private: a NodePort is reachable on the nodes' LAN and Tailscale
